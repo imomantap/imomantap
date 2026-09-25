@@ -1,0 +1,2 @@
+ALTER PUBLICATION supabase_realtime ADD TABLE public.consultation_messages;
+ALTER PUBLICATION supabase_realtime ADD TABLE public.consultation_requests;

@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1790303990796,
+      "tag": "0000_imomantap_core_schema_part1",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1790304052050,
+      "tag": "0001_imomantap_core_schema_part2",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790304087602,
+      "tag": "0002_adherence_report_functions",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1790346465719,
+      "tag": "0003_handle_new_user",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1790346496816,
+      "tag": "0004_enable_realtime_consultation",
+      "breakpoints": true
+    }
+  ]
+}
