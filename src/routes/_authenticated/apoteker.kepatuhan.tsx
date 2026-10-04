@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
-import { getPatientsAdherence, type PatientAdherenceRow } from "@/lib/adherence.functions";
+import { useCallback, useEffect, useState } from "react";
+import { loadPatientsAdherence, type PatientAdherenceRow } from "@/lib/adherence.functions";
+import { supabase } from "@/integrations/supabase/client";
 import {
-  getPatientFullDetail,
+  loadPatientFullDetail,
   type PatientFullDetail,
 } from "@/lib/patient-detail.functions";
 import {
@@ -70,8 +70,11 @@ function fmtDateTime(s: string | null | undefined) {
 }
 
 function KepatuhanPage() {
-  const fetchRows = useServerFn(getPatientsAdherence);
-  const fetchDetail = useServerFn(getPatientFullDetail);
+  const fetchRows = useCallback(() => loadPatientsAdherence(supabase), []);
+  const fetchDetail = useCallback(
+    ({ data }: { data: { userId: string } }) => loadPatientFullDetail(supabase, data.userId),
+    [],
+  );
   const [rows, setRows] = useState<PatientAdherenceRow[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [detailFor, setDetailFor] = useState<{ id: string; name: string } | null>(null);

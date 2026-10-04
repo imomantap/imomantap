@@ -1,3 +1,5 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -103,18 +105,15 @@ export const getPatientFullDetail = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { userId: string }) => ({ userId: String(d.userId) }))
   .handler(async ({ data, context }): Promise<PatientFullDetail> => {
-    // verify caller is apoteker or admin
-    const { data: isApo } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "apoteker",
-    });
-    const { data: isAdmin } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (!isApo && !isAdmin) throw new Error("Forbidden");
+    const { data: staff } = await context.supabase.rpc("is_staff");
+    if (!staff) throw new Error("Forbidden");
+    return loadPatientFullDetail(context.supabase, data.userId);
+  });
 
-    const uid = data.userId;
+// Runs with any Supabase client (browser or server); RLS restricts to staff.
+export async function loadPatientFullDetail(sb: SupabaseClient<Database>, uid: string): Promise<PatientFullDetail> {
+    const context = { supabase: sb };
+    {
     const since7 = new Date();
     since7.setDate(since7.getDate() - 6);
     const since30 = new Date();
@@ -197,4 +196,5 @@ export const getPatientFullDetail = createServerFn({ method: "POST" })
       logbook: (book.data as PatientFullDetail["logbook"]) ?? [],
       consultations: (consults.data as PatientFullDetail["consultations"]) ?? [],
     };
-  });
+    }
+}
