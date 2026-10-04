@@ -13,6 +13,9 @@ import { isAuthorizedCronRequest } from "@/lib/cron-auth.server";
 export const Route = createFileRoute("/api/public/hooks/mark-missed")({
   server: {
     handlers: {
+      // Vercel Cron sends GET with Authorization: Bearer CRON_SECRET — forward to POST.
+      GET: async ({ request }) =>
+        fetch(new Request(request.url, { method: "POST", headers: request.headers })),
       POST: async ({ request }) => {
         if (!(await isAuthorizedCronRequest(request))) {
           return new Response("Unauthorized", { status: 401 });
