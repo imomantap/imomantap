@@ -61,7 +61,10 @@ function Dashboard() {
       const sinceISO = new Date(Date.now() - (DAYS - 1) * 86400000).toISOString();
 
       const [a, b, c, d, mAll, cAll] = await Promise.all([
-        supabase.from("profiles").select("*", { count: "exact", head: true }),
+        supabase
+          .from("user_roles")
+          .select("*", { count: "exact", head: true })
+          .eq("role", "pasien"),
         supabase
           .from("measurements")
           .select("*", { count: "exact", head: true })
