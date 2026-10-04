@@ -92,19 +92,16 @@ export type PatientAdherenceRow = {
 export const getPatientsAdherence = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<PatientAdherenceRow[]> => {
-    // verify caller is apoteker or admin
-    const { data: isApo } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "apoteker",
-    });
-    const { data: isAdmin } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (!isApo && !isAdmin) throw new Error("Forbidden");
+    const { data: staff } = await context.supabase.rpc("is_staff");
+    if (!staff) throw new Error("Forbidden");
+    return loadPatientsAdherence(context.supabase);
+  });
 
-    // Use admin client to list all pasien (user_roles RLS limits visibility)
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+// Runs with any Supabase client; staff RLS grants visibility of all patients.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function loadPatientsAdherence(sb: any): Promise<PatientAdherenceRow[]> {
+  {
+    const supabaseAdmin = sb;
     const { data: roles, error: rolesErr } = await supabaseAdmin
       .from("user_roles")
       .select("user_id")
@@ -171,4 +168,5 @@ export const getPatientsAdherence = createServerFn({ method: "POST" })
 
     rows.sort((a, b) => a.pct7 - b.pct7);
     return rows;
-  });
+  }
+}
