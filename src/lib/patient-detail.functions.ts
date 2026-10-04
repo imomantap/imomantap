@@ -1,3 +1,5 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -109,8 +111,7 @@ export const getPatientFullDetail = createServerFn({ method: "POST" })
   });
 
 // Runs with any Supabase client (browser or server); RLS restricts to staff.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function loadPatientFullDetail(sb: any, uid: string): Promise<PatientFullDetail> {
+export async function loadPatientFullDetail(sb: SupabaseClient<Database>, uid: string): Promise<PatientFullDetail> {
     const context = { supabase: sb };
     {
     const since7 = new Date();

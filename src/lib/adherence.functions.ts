@@ -1,3 +1,5 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -98,8 +100,7 @@ export const getPatientsAdherence = createServerFn({ method: "POST" })
   });
 
 // Runs with any Supabase client; staff RLS grants visibility of all patients.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function loadPatientsAdherence(sb: any): Promise<PatientAdherenceRow[]> {
+export async function loadPatientsAdherence(sb: SupabaseClient<Database>): Promise<PatientAdherenceRow[]> {
   {
     const supabaseAdmin = sb;
     const { data: roles, error: rolesErr } = await supabaseAdmin
