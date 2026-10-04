@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Users, Activity, AlertTriangle, Pill } from "lucide-react";
+import { Users, Activity, AlertTriangle, Pill, BookOpen, Download } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   component: AdminDashboard,
@@ -68,6 +68,25 @@ function AdminDashboard() {
             <p className="mt-2 text-3xl font-bold">{c.value}</p>
           </Link>
         ))}
+      </div>
+
+      <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <BookOpen className="h-8 w-8 text-primary" />
+          <div>
+            <p className="font-semibold">Buku Panduan Penggunaan (Mobile)</p>
+            <p className="text-sm text-muted-foreground">
+              PDF bergambar untuk pasien, tenaga medis, dan admin.
+            </p>
+          </div>
+        </div>
+        <a
+          href="/panduan/panduan-imo-mantap.pdf"
+          download="Buku-Panduan-IMO-MANTAP.pdf"
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+        >
+          <Download className="h-4 w-4" /> Unduh PDF
+        </a>
       </div>
 
       <section>
