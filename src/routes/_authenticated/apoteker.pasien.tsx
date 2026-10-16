@@ -55,6 +55,9 @@ function PasienList() {
     (r) => !q || (r.full_name ?? "").toLowerCase().includes(q.toLowerCase()),
   );
 
+  const pending = filtered.filter((r) => !r.is_verified);
+  const verified = filtered.filter((r) => r.is_verified);
+
   return (
     <>
       <div className="flex items-center justify-between">
