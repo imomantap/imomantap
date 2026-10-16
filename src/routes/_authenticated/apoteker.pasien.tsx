@@ -2,7 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
-import { Search, ChevronRight, CheckCircle2, Clock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { Search, ChevronRight, CheckCircle2, Clock, UserCheck } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/apoteker/pasien")({
   component: PasienList,
