@@ -22,20 +22,36 @@ function PasienList() {
   const [rows, setRows] = useState<Row[]>([]);
   const [q, setQ] = useState("");
 
+  async function load() {
+    const ids =
+      (await supabase.from("user_roles").select("user_id").eq("role", "pasien")).data?.map(
+        (r) => r.user_id,
+      ) ?? [];
+    if (!ids.length) return setRows([]);
+    const { data } = await supabase
+      .from("profiles")
+      .select("user_id, full_name, phone_number, is_verified, age")
+      .in("user_id", ids);
+    setRows((data ?? []) as Row[]);
+  }
+
   useEffect(() => {
-    (async () => {
-      const ids =
-        (await supabase.from("user_roles").select("user_id").eq("role", "pasien")).data?.map(
-          (r) => r.user_id,
-        ) ?? [];
-      if (!ids.length) return setRows([]);
-      const { data } = await supabase
-        .from("profiles")
-        .select("user_id, full_name, phone_number, is_verified, age")
-        .in("user_id", ids);
-      setRows((data ?? []) as Row[]);
-    })();
+    load();
   }, []);
+
+  async function confirmPatient(r: Row) {
+    const { data: u } = await supabase.auth.getUser();
+    const { error } = await supabase
+      .from("profiles")
+      .update({ is_verified: true, verified_by: u.user?.id })
+      .eq("user_id", r.user_id);
+    if (error) return toast.error(error.message);
+    toast.success(`Pendaftaran ${r.full_name || "pasien"} dikonfirmasi`);
+    load();
+  }
+
+  const pending = filtered.filter((r) => !r.is_verified);
+  const verified = filtered.filter((r) => r.is_verified);
 
   const filtered = rows.filter(
     (r) => !q || (r.full_name ?? "").toLowerCase().includes(q.toLowerCase()),
