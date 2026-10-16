@@ -50,8 +50,6 @@ function PasienList() {
     load();
   }
 
-  const pending = filtered.filter((r) => !r.is_verified);
-  const verified = filtered.filter((r) => r.is_verified);
 
   const filtered = rows.filter(
     (r) => !q || (r.full_name ?? "").toLowerCase().includes(q.toLowerCase()),
