@@ -11,6 +11,10 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "IMO MANTAP — Manajemen Kepatuhan Kesehatan" },
+      { property: "og:title", content: "IMO MANTAP — Manajemen Kepatuhan Kesehatan" },
+      { property: "og:description", content: "Pencatatan kesehatan dan pengingat obat untuk pasien dan tenaga medis." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         name: "description",
         content:
