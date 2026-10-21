@@ -29,6 +29,14 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/apoteker/kepatuhan")({
+  head: () => ({ meta: [
+    { title: "Kepatuhan Pasien — Tenaga Medis | IMO MANTAP" },
+    { name: "description", content: "Pantau kepatuhan minum obat dan detail kesehatan pasien di IMO MANTAP." },
+    { property: "og:title", content: "Kepatuhan Pasien — IMO MANTAP" },
+    { property: "og:description", content: "Ringkasan kepatuhan dan detail kesehatan pasien untuk tenaga medis." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: KepatuhanPage,
 });
 
@@ -204,11 +212,11 @@ function KepatuhanPage() {
             <p className="mt-6 text-center text-sm text-muted-foreground">Memuat detail...</p>
           )}
 
-          {detail && (
+          {detail && detailFor && (
             <div className="mt-4 space-y-6 pb-8">
               <Link
                 to="/apoteker/pasien/$id"
-                params={{ id: detailFor!.id }}
+                params={{ id: detailFor.id }}
                 className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
               >
                 Buka halaman pasien <ChevronRight className="h-4 w-4" />

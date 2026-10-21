@@ -69,6 +69,14 @@ import {
 } from "@/components/ui/select";
 
 export const Route = createFileRoute("/_authenticated/pasien/obat")({
+  head: () => ({ meta: [
+    { title: "Jadwal Obat Pasien | IMO MANTAP" },
+    { name: "description", content: "Jadwal minum obat, pengingat, dan rekap kepatuhan pasien IMO MANTAP." },
+    { property: "og:title", content: "Jadwal Obat — IMO MANTAP" },
+    { property: "og:description", content: "Jadwal obat dan rekap kepatuhan minum obat pasien." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: ObatPage,
 });
 
