@@ -24,9 +24,14 @@ class PatientRegistrationTest(unittest.TestCase):
         self.assertIn("INSERT INTO public.user_roles", function)
         self.assertIn("VALUES (NEW.id, 'pasien')", function)
 
-    def test_existing_registration_is_waiting_for_staff_approval(self):
+    def test_existing_registration_has_patient_role(self):
         rows = query("SELECT p.is_verified, r.role FROM public.profiles p JOIN public.user_roles r ON r.user_id=p.user_id WHERE p.user_id='4b7ca741-a419-4784-916b-964e0eba0984'")
-        self.assertEqual(rows, [{"is_verified": False, "role": "pasien"}])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["role"], "pasien")
+
+    def test_medical_staff_approval_is_saved(self):
+        rows = query("SELECT p.is_verified, p.verified_by, r.role FROM public.profiles p JOIN public.user_roles r ON r.user_id=p.verified_by WHERE p.user_id='4b7ca741-a419-4784-916b-964e0eba0984'")
+        self.assertEqual(rows, [{"is_verified": True, "verified_by": "967bb4dd-22b8-470f-bf78-5ef4f9c9c865", "role": "apoteker"}])
 
 
 if __name__ == "__main__":
