@@ -1,6 +1,6 @@
 // VAPID public key is safe to ship to the browser (the private key stays on the server).
 export const VAPID_PUBLIC_KEY =
-  "BAYFFCCvdWv7VS3NFwQm2eIlA4UCUWnw8Oh5SCbD2FwqoY9bmxlrr6ycTL5AdqYn1f3vImVwQ1hdXhlFhBQ_p2M";
+  "@Rully300789";
 
 export function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
