@@ -11,7 +11,14 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Disclaimer } from "@/components/Disclaimer";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Masuk / Daftar — IMO MANTAP" }] }),
+  head: () => ({ meta: [
+    { title: "Masuk / Daftar — IMO MANTAP" },
+    { name: "description", content: "Masuk atau daftar akun pasien IMO MANTAP." },
+    { property: "og:title", content: "Masuk / Daftar — IMO MANTAP" },
+    { property: "og:description", content: "Akses akun pasien dan tenaga medis IMO MANTAP." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: AuthPage,
 });
 
@@ -289,6 +296,8 @@ function translateAuthError(message: string): string {
     return "Akun dengan email/No. HP ini sudah terdaftar. Silakan masuk.";
   if (m.includes("invalid login credentials"))
     return "Email/No. HP atau password salah.";
+  if (m.includes("email not confirmed"))
+    return "Akun belum diaktifkan. Jika mendaftar dengan No. HP, minta tenaga medis menyetujui pendaftaran; jika menggunakan email, buka tautan konfirmasi email.";
   if (m.includes("password should be at least")) return "Password minimal 6 karakter.";
   if (m.includes("pwned") || m.includes("compromised") || m.includes("easy to guess"))
     return "Password terlalu mudah ditebak. Gunakan kombinasi yang lebih unik.";

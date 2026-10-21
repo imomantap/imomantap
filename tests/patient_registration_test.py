@@ -33,6 +33,10 @@ class PatientRegistrationTest(unittest.TestCase):
         rows = query("SELECT p.is_verified, p.verified_by, r.role FROM public.profiles p JOIN public.user_roles r ON r.user_id=p.verified_by WHERE p.user_id='4b7ca741-a419-4784-916b-964e0eba0984'")
         self.assertEqual(rows, [{"is_verified": True, "verified_by": "967bb4dd-22b8-470f-bf78-5ef4f9c9c865", "role": "apoteker"}])
 
+    def test_approved_phone_account_can_authenticate_without_email_link(self):
+        rows = query("SELECT email_confirmed_at IS NOT NULL AS activated FROM auth.users WHERE id='4b7ca741-a419-4784-916b-964e0eba0984'")
+        self.assertEqual(rows, [{"activated": True}])
+
 
 if __name__ == "__main__":
     unittest.main()

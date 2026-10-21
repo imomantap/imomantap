@@ -1,4 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { approvePatient } from "@/lib/patient-account.functions";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
@@ -27,6 +29,8 @@ type Row = {
 };
 
 function PasienList() {
+  const approve = useServerFn(approvePatient);
+  const path = useRouterState({ select: (s) => s.location.pathname });
   const [rows, setRows] = useState<Row[]>([]);
   const [q, setQ] = useState("");
   const [approving, setApproving] = useState<string | null>(null);
@@ -52,15 +56,7 @@ function PasienList() {
     if (approving) return;
     setApproving(r.user_id);
     try {
-      const { data: u, error: authError } = await supabase.auth.getUser();
-      if (authError || !u.user) throw new Error("Sesi berakhir. Silakan masuk kembali.");
-      const { data, error } = await supabase
-        .from("profiles")
-        .update({ is_verified: true, verified_by: u.user.id })
-        .eq("user_id", r.user_id)
-        .select("user_id, is_verified")
-        .single();
-      if (error) throw error;
+      const data = await approve({ data: { userId: r.user_id } });
       if (!data.is_verified) throw new Error("Persetujuan belum tersimpan. Silakan coba lagi.");
       setRows((current) => current.map((row) => row.user_id === data.user_id ? { ...row, is_verified: true } : row));
       toast.success(`Pendaftaran ${r.full_name || "pasien"} disetujui`);
@@ -78,6 +74,8 @@ function PasienList() {
 
   const pending = filtered.filter((r) => !r.is_verified);
   const verified = filtered.filter((r) => r.is_verified);
+
+  if (path.replace(/\/$/, "") !== "/apoteker/pasien") return <Outlet />;
 
   return (
     <>

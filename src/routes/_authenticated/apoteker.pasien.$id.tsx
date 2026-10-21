@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { approvePatient, resetPatientPassword } from "@/lib/patient-account.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,9 +30,15 @@ export const Route = createFileRoute("/_authenticated/apoteker/pasien/$id")({
 });
 
 function Detail() {
+  const approve = useServerFn(approvePatient);
+  const resetPassword = useServerFn(resetPatientPassword);
   const { id } = Route.useParams();
   const [profile, setProfile] = useState<any>(null);
   const [verifying, setVerifying] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [resetting, setResetting] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [measurements, setMeasurements] = useState<any[]>([]);
   const [meds, setMeds] = useState<any[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -74,6 +82,7 @@ function Detail() {
         .eq("user_id", id)
         .order("entry_date", { ascending: false }),
     ]);
+    setLoadError(p.error ? p.error.message : !p.data ? "Data pasien tidak ditemukan." : "");
     setProfile(p.data);
     setMeasurements(m.data ?? []);
     setMeds(x.data ?? []);
@@ -133,6 +142,11 @@ function Detail() {
     if (verifying) return;
     setVerifying(true);
     try {
+      if (v) {
+        setProfile(await approve({ data: { userId: id } }));
+        toast.success("Pendaftaran pasien disetujui");
+        return;
+      }
       const { data: u, error: authError } = await supabase.auth.getUser();
       if (authError || !u.user) throw new Error("Sesi berakhir. Silakan masuk kembali.");
       const { data, error } = await supabase.from("profiles")
@@ -145,6 +159,22 @@ function Detail() {
       toast.error(error instanceof Error ? error.message : "Perubahan persetujuan gagal disimpan.");
     } finally {
       setVerifying(false);
+    }
+  }
+
+  async function handleResetPassword(e: React.FormEvent) {
+    e.preventDefault();
+    if (resetting) return;
+    setResetting(true);
+    try {
+      await resetPassword({ data: { userId: id, newPassword } });
+      setNewPassword("");
+      setShowPassword(false);
+      toast.success("Password pasien berhasil diubah. Sampaikan password baru kepada pasien.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Reset password gagal.");
+    } finally {
+      setResetting(false);
     }
   }
 
@@ -192,6 +222,7 @@ function Detail() {
         <ArrowLeft className="h-4 w-4" />
         Kembali
       </Link>
+      {loadError && <p role="alert" className="text-destructive">{loadError}</p>}
       {profile && (
         <div className="rounded-xl border bg-card p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -224,6 +255,24 @@ function Detail() {
             </Button>
           </div>
         </div>
+      )}
+
+      {profile && (
+        <section className="space-y-3">
+          <Button variant="outline" onClick={() => { setNewPassword(""); setShowPassword((v) => !v); }}>
+            Reset Password Pasien
+          </Button>
+          {showPassword && (
+            <form onSubmit={handleResetPassword} className="max-w-sm space-y-3">
+              <Label htmlFor="patient-new-password">Password Baru</Label>
+              <Input id="patient-new-password" type="password" autoComplete="new-password" required minLength={8} maxLength={72} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+              <div className="flex gap-2">
+                <Button type="submit" disabled={resetting}>{resetting ? "Menyimpan..." : "Simpan Password"}</Button>
+                <Button type="button" variant="ghost" disabled={resetting} onClick={() => { setNewPassword(""); setShowPassword(false); }}>Batal</Button>
+              </div>
+            </form>
+          )}
+        </section>
       )}
 
       <section className="space-y-2">
