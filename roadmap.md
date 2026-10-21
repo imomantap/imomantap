@@ -41,6 +41,7 @@
 - [x] Ganti seluruh fitur, data, artikel, obat, target, pengukuran, dan label Asam Urat menjadi Kolesterol
 
 ## Remix terbaru
+- [ ] Pulihkan pasien baru yang belum muncul dan perbaiki pendaftaran otomatis untuk persetujuan tenaga medis
 - [x] Terapkan akun admin@imomantap.com & tenagamedist@imomantap.com
 - [x] Kunci VAPID baru dibuat & dipasang (CRON memakai token database, PROVISION_SECRET sudah ada)
 - [x] Sambungkan Google Drive ke project
