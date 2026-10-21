@@ -7,6 +7,14 @@ import { toast } from "sonner";
 import { Search, ChevronRight, CheckCircle2, Clock, UserCheck } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/apoteker/pasien")({
+  head: () => ({ meta: [
+    { title: "Persetujuan Pasien — IMO MANTAP" },
+    { name: "description", content: "Daftar pasien dan persetujuan pendaftaran oleh tenaga medis IMO MANTAP." },
+    { property: "og:title", content: "Persetujuan Pasien — IMO MANTAP" },
+    { property: "og:description", content: "Kelola persetujuan pendaftaran pasien IMO MANTAP." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: PasienList,
 });
 
@@ -21,6 +29,7 @@ type Row = {
 function PasienList() {
   const [rows, setRows] = useState<Row[]>([]);
   const [q, setQ] = useState("");
+  const [approving, setApproving] = useState<string | null>(null);
 
   async function load() {
     const ids =
@@ -40,14 +49,26 @@ function PasienList() {
   }, []);
 
   async function confirmPatient(r: Row) {
-    const { data: u } = await supabase.auth.getUser();
-    const { error } = await supabase
-      .from("profiles")
-      .update({ is_verified: true, verified_by: u.user?.id })
-      .eq("user_id", r.user_id);
-    if (error) return toast.error(error.message);
-    toast.success(`Pendaftaran ${r.full_name || "pasien"} dikonfirmasi`);
-    load();
+    if (approving) return;
+    setApproving(r.user_id);
+    try {
+      const { data: u, error: authError } = await supabase.auth.getUser();
+      if (authError || !u.user) throw new Error("Sesi berakhir. Silakan masuk kembali.");
+      const { data, error } = await supabase
+        .from("profiles")
+        .update({ is_verified: true, verified_by: u.user.id })
+        .eq("user_id", r.user_id)
+        .select("user_id, is_verified")
+        .single();
+      if (error) throw error;
+      if (!data.is_verified) throw new Error("Persetujuan belum tersimpan. Silakan coba lagi.");
+      setRows((current) => current.map((row) => row.user_id === data.user_id ? { ...row, is_verified: true } : row));
+      toast.success(`Pendaftaran ${r.full_name || "pasien"} disetujui`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Persetujuan gagal. Silakan coba lagi.");
+    } finally {
+      setApproving(null);
+    }
   }
 
 
@@ -88,9 +109,9 @@ function PasienList() {
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button size="sm" onClick={() => confirmPatient(r)}>
+                  <Button size="sm" disabled={approving !== null} onClick={() => confirmPatient(r)}>
                     <UserCheck className="h-4 w-4 mr-1" />
-                    Konfirmasi
+                    {approving === r.user_id ? "Menyetujui..." : "Setujui Pendaftaran"}
                   </Button>
                   <Link
                     to="/apoteker/pasien/$id"

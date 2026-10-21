@@ -16,12 +16,21 @@ import { ArrowLeft, Plus, CheckCircle2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/apoteker/pasien/$id")({
+  head: () => ({ meta: [
+    { title: "Detail Pasien — IMO MANTAP" },
+    { name: "description", content: "Profil, persetujuan, dan catatan perawatan pasien IMO MANTAP." },
+    { property: "og:title", content: "Detail Pasien — IMO MANTAP" },
+    { property: "og:description", content: "Kelola persetujuan dan perawatan pasien IMO MANTAP." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: Detail,
 });
 
 function Detail() {
   const { id } = Route.useParams();
   const [profile, setProfile] = useState<any>(null);
+  const [verifying, setVerifying] = useState(false);
   const [measurements, setMeasurements] = useState<any[]>([]);
   const [meds, setMeds] = useState<any[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -121,9 +130,22 @@ function Detail() {
 
 
   async function verify(v: boolean) {
-    await supabase.from("profiles").update({ is_verified: v }).eq("user_id", id);
-    toast.success(v ? "Pasien diverifikasi" : "Verifikasi dicabut");
-    load();
+    if (verifying) return;
+    setVerifying(true);
+    try {
+      const { data: u, error: authError } = await supabase.auth.getUser();
+      if (authError || !u.user) throw new Error("Sesi berakhir. Silakan masuk kembali.");
+      const { data, error } = await supabase.from("profiles")
+        .update({ is_verified: v, verified_by: v ? u.user.id : null })
+        .eq("user_id", id).select("*").single();
+      if (error) throw error;
+      setProfile(data);
+      toast.success(v ? "Pendaftaran pasien disetujui" : "Verifikasi dicabut");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Perubahan persetujuan gagal disimpan.");
+    } finally {
+      setVerifying(false);
+    }
   }
 
   async function addMed(e: React.FormEvent) {
@@ -184,6 +206,7 @@ function Detail() {
               </p>
             </div>
             <Button
+              disabled={verifying}
               variant={profile.is_verified ? "outline" : "default"}
               onClick={() => verify(!profile.is_verified)}
             >
@@ -195,7 +218,7 @@ function Detail() {
               ) : (
                 <>
                   <CheckCircle2 className="h-4 w-4 mr-1" />
-                  Verifikasi
+                  Setujui Pendaftaran
                 </>
               )}
             </Button>
